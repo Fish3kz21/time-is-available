@@ -1,0 +1,162 @@
+syntax = "proto3";
+
+package eliteos.ai.v1;
+
+option go_package = "eliteos/ai/v1;eliteosai";
+
+message HealthRequest {}
+
+message HealthReply {
+  string service = 1;
+  string status = 2;
+  string version = 3;
+}
+
+message ModelLoadRequest {
+  string model_id = 1;
+  string profile = 2;
+}
+
+message ModelLoadReply {
+  string load_id = 1;
+  bool accepted = 2;
+}
+
+message RouteTaskRequest {
+  string task_kind = 1;
+  string payload_json = 2;
+}
+
+message RouteTaskReply {
+  string selected_model = 1;
+  string selected_runtime = 2;
+}
+
+message IndexRequest {
+  repeated string include_paths = 1;
+  repeated string exclude_paths = 2;
+}
+
+message IndexReply {
+  string job_id = 1;
+}
+
+message ShellPlanRequest {
+  string user_prompt = 1;
+}
+
+message ShellPlanReply {
+  string plan_json = 1;
+  bool requires_confirmation = 2;
+}
+
+message GuardAuthorizeRequest {
+  string actor = 1;
+  string capability = 2;
+  string target = 3;
+}
+
+message GuardAuthorizeReply {
+  bool allowed = 1;
+  string reason = 2;
+}
+
+message MemoryUpsertRequest {
+  string namespace = 1;
+  string key = 2;
+  string value_json = 3;
+}
+
+message MemoryUpsertReply {
+  bool stored = 1;
+}
+
+message UpdateBundleRequest {
+  string bundle_path = 1;
+  string signature_path = 2;
+}
+
+message UpdateBundleReply {
+  bool verified = 1;
+  string digest = 2;
+}
+
+message EventRecordRequest {
+  string event_name = 1;
+  string payload_json = 2;
+  int64 timestamp_unix_ms = 3;
+}
+
+message EventRecordReply {
+  string event_id = 1;
+}
+
+message VoiceTranscribeRequest {
+  bytes pcm_s16le = 1;
+  uint32 sample_rate_hz = 2;
+}
+
+message VoiceTranscribeReply {
+  string text = 1;
+  float confidence = 2;
+}
+
+message DevAssistRequest {
+  string context_json = 1;
+  string question = 2;
+}
+
+message DevAssistReply {
+  string response_markdown = 1;
+  repeated string suggested_commands = 2;
+}
+
+service AiModeld {
+  rpc Health(HealthRequest) returns (HealthReply);
+  rpc LoadModel(ModelLoadRequest) returns (ModelLoadReply);
+}
+
+service AiRouterd {
+  rpc Health(HealthRequest) returns (HealthReply);
+  rpc RouteTask(RouteTaskRequest) returns (RouteTaskReply);
+}
+
+service AiIndexd {
+  rpc Health(HealthRequest) returns (HealthReply);
+  rpc IndexPaths(IndexRequest) returns (IndexReply);
+}
+
+service AiShelld {
+  rpc Health(HealthRequest) returns (HealthReply);
+  rpc BuildPlan(ShellPlanRequest) returns (ShellPlanReply);
+}
+
+service AiGuardd {
+  rpc Health(HealthRequest) returns (HealthReply);
+  rpc Authorize(GuardAuthorizeRequest) returns (GuardAuthorizeReply);
+}
+
+service AiMemoryd {
+  rpc Health(HealthRequest) returns (HealthReply);
+  rpc UpsertMemory(MemoryUpsertRequest) returns (MemoryUpsertReply);
+}
+
+service AiUpdated {
+  rpc Health(HealthRequest) returns (HealthReply);
+  rpc VerifyBundle(UpdateBundleRequest) returns (UpdateBundleReply);
+}
+
+service AiObservd {
+  rpc Health(HealthRequest) returns (HealthReply);
+  rpc RecordEvent(EventRecordRequest) returns (EventRecordReply);
+}
+
+service AiVoiced {
+  rpc Health(HealthRequest) returns (HealthReply);
+  rpc Transcribe(VoiceTranscribeRequest) returns (VoiceTranscribeReply);
+}
+
+service AiDevassistd {
+  rpc Health(HealthRequest) returns (HealthReply);
+  rpc Assist(DevAssistRequest) returns (DevAssistReply);
+}

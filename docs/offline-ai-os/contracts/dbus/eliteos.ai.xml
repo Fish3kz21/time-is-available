@@ -1,0 +1,108 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+  "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<node name="/org/eliteos/ai">
+  <interface name="org.eliteos.ai.Health">
+    <method name="Ping">
+      <arg name="service" type="s" direction="in"/>
+      <arg name="status" type="s" direction="out"/>
+      <arg name="version" type="s" direction="out"/>
+    </method>
+  </interface>
+
+  <interface name="org.eliteos.ai.Modeld1">
+    <method name="LoadModel">
+      <arg name="model_id" type="s" direction="in"/>
+      <arg name="profile" type="s" direction="in"/>
+      <arg name="load_id" type="s" direction="out"/>
+      <arg name="accepted" type="b" direction="out"/>
+    </method>
+    <signal name="ModelStateChanged">
+      <arg name="model_id" type="s"/>
+      <arg name="state" type="s"/>
+    </signal>
+  </interface>
+
+  <interface name="org.eliteos.ai.Routerd1">
+    <method name="RouteTask">
+      <arg name="task_kind" type="s" direction="in"/>
+      <arg name="payload_json" type="s" direction="in"/>
+      <arg name="model_id" type="s" direction="out"/>
+      <arg name="runtime" type="s" direction="out"/>
+    </method>
+  </interface>
+
+  <interface name="org.eliteos.ai.Indexd1">
+    <method name="IndexPaths">
+      <arg name="include_paths" type="as" direction="in"/>
+      <arg name="exclude_paths" type="as" direction="in"/>
+      <arg name="job_id" type="s" direction="out"/>
+    </method>
+    <signal name="IndexProgress">
+      <arg name="job_id" type="s"/>
+      <arg name="percent" type="d"/>
+    </signal>
+  </interface>
+
+  <interface name="org.eliteos.ai.Shelld1">
+    <method name="BuildPlan">
+      <arg name="user_prompt" type="s" direction="in"/>
+      <arg name="plan_json" type="s" direction="out"/>
+      <arg name="requires_confirmation" type="b" direction="out"/>
+    </method>
+  </interface>
+
+  <interface name="org.eliteos.ai.Guardd1">
+    <method name="Authorize">
+      <arg name="actor" type="s" direction="in"/>
+      <arg name="capability" type="s" direction="in"/>
+      <arg name="target" type="s" direction="in"/>
+      <arg name="allowed" type="b" direction="out"/>
+      <arg name="reason" type="s" direction="out"/>
+    </method>
+  </interface>
+
+  <interface name="org.eliteos.ai.Memoryd1">
+    <method name="UpsertMemory">
+      <arg name="namespace" type="s" direction="in"/>
+      <arg name="key" type="s" direction="in"/>
+      <arg name="value_json" type="s" direction="in"/>
+      <arg name="stored" type="b" direction="out"/>
+    </method>
+  </interface>
+
+  <interface name="org.eliteos.ai.Updated1">
+    <method name="VerifyBundle">
+      <arg name="bundle_path" type="s" direction="in"/>
+      <arg name="signature_path" type="s" direction="in"/>
+      <arg name="verified" type="b" direction="out"/>
+      <arg name="digest" type="s" direction="out"/>
+    </method>
+  </interface>
+
+  <interface name="org.eliteos.ai.Observd1">
+    <method name="RecordEvent">
+      <arg name="event_name" type="s" direction="in"/>
+      <arg name="payload_json" type="s" direction="in"/>
+      <arg name="timestamp_unix_ms" type="x" direction="in"/>
+      <arg name="event_id" type="s" direction="out"/>
+    </method>
+  </interface>
+
+  <interface name="org.eliteos.ai.Voiced1">
+    <method name="TranscribePcm16Le">
+      <arg name="pcm" type="ay" direction="in"/>
+      <arg name="sample_rate_hz" type="u" direction="in"/>
+      <arg name="text" type="s" direction="out"/>
+      <arg name="confidence" type="d" direction="out"/>
+    </method>
+  </interface>
+
+  <interface name="org.eliteos.ai.Devassistd1">
+    <method name="Assist">
+      <arg name="context_json" type="s" direction="in"/>
+      <arg name="question" type="s" direction="in"/>
+      <arg name="response_markdown" type="s" direction="out"/>
+      <arg name="suggested_commands" type="as" direction="out"/>
+    </method>
+  </interface>
+</node>
