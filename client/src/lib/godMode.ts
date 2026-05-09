@@ -1,0 +1,109 @@
+export type KnowledgeDomain = {
+  id: string;
+  title: string;
+  summary: string;
+  capabilities: string[];
+  verificationChecklist: string[];
+};
+
+export type MissionPlan = {
+  objective: string;
+  domains: KnowledgeDomain[];
+  actionItems: string[];
+};
+
+export const OFFLINE_AI_KNOWLEDGE_BASE: KnowledgeDomain[] = [
+  {
+    id: "architecture",
+    title: "AI System Architecture",
+    summary:
+      "Design resilient local-first agents, tool routers, memory lifecycles, and retrieval pipelines.",
+    capabilities: [
+      "Task decomposition and orchestration",
+      "Retrieval-augmented generation with local indexes",
+      "Observability, retries, and failure isolation",
+    ],
+    verificationChecklist: [
+      "Every tool call has timeouts and fallback behavior",
+      "Critical paths have deterministic test fixtures",
+      "State transitions are logged and replayable",
+    ],
+  },
+  {
+    id: "evaluation",
+    title: "Evaluation & Reliability",
+    summary:
+      "Turn experimentation into measurable reliability with benchmarks, trace reviews, and guardrails.",
+    capabilities: [
+      "Golden-set regression testing",
+      "Prompt and tool-call scoring rubrics",
+      "Hallucination and policy-violation checks",
+    ],
+    verificationChecklist: [
+      "Regression suite passes before release",
+      "Failure analysis captures root-cause category",
+      "Safety and policy assertions are automated",
+    ],
+  },
+  {
+    id: "product",
+    title: "Productization & Delivery",
+    summary:
+      "Ship AI features users trust with clear UX, rollout controls, and operational playbooks.",
+    capabilities: [
+      "Human-in-the-loop escalation design",
+      "Versioned prompt/system-policy management",
+      "Rollout strategy with feature flags",
+    ],
+    verificationChecklist: [
+      "Offline mode works without external APIs",
+      "Operational runbooks are available to owners",
+      "Post-release telemetry is reviewed weekly",
+    ],
+  },
+];
+
+export function normalizeQuery(query: string): string {
+  return query.trim().toLowerCase();
+}
+
+export function filterKnowledgeDomains(
+  domains: KnowledgeDomain[],
+  query: string,
+): KnowledgeDomain[] {
+  const normalizedQuery = normalizeQuery(query);
+  if (!normalizedQuery) {
+    return domains;
+  }
+
+  return domains.filter((domain) => {
+    const searchableText = [
+      domain.title,
+      domain.summary,
+      ...domain.capabilities,
+      ...domain.verificationChecklist,
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    return searchableText.includes(normalizedQuery);
+  });
+}
+
+export function buildMissionPlan(
+  objective: string,
+  domains: KnowledgeDomain[],
+): MissionPlan {
+  const normalizedObjective = objective.trim() || "Build a dependable offline AI development system";
+
+  const actionItems = domains.flatMap((domain) => [
+    `Codify ${domain.title} as repeatable templates and checklists.`,
+    `Run verification for ${domain.title}: ${domain.verificationChecklist[0] ?? "(no checklist items)"}.`,
+  ]);
+
+  return {
+    objective: normalizedObjective,
+    domains,
+    actionItems,
+  };
+}

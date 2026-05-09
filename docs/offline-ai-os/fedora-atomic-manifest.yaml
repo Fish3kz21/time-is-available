@@ -1,0 +1,132 @@
+# Fedora Atomic (Kinoite-based) manifest for Elite OS
+# Build with rpm-ostree compose tree --cachedir=cache --repo=repo fedora-atomic-manifest.yaml
+
+ref: eliteos/x86_64/stable
+rojig:
+  name: eliteos
+  summary: Elite OS image
+  license: MIT
+
+include:
+  - /usr/share/rpm-ostree/treefile-base.yaml
+
+boot-location: modules
+etc-group-members:
+  - wheel
+  - flatpak
+  - systemd-journal
+
+machineid-compat: true
+selinux: true
+ima: false
+bootable: true
+
+# Enables rollback-friendly immutable behavior while still allowing local model storage in /var.
+readonly-executables: true
+
+repos:
+  - fedora
+  - fedora-updates
+  - rpmfusion-free
+  - rpmfusion-free-updates
+
+packages:
+  # Base platform and desktop
+  - kinoite-desktop
+  - NetworkManager
+  - NetworkManager-wifi
+  - plasma-discover
+  - plasma-discover-flatpak
+  - sddm
+  - xdg-desktop-portal
+  - xdg-desktop-portal-kde
+  - kwalletmanager
+  - flatpak
+
+  # AI runtime dependencies
+  - python3
+  - python3-pip
+  - clang
+  - llvm
+  - cmake
+  - ninja-build
+  - gcc
+  - gcc-c++
+  - make
+  - git
+  - vulkan-loader
+  - mesa-vulkan-drivers
+  - libdrm
+  - openblas
+
+  # Service/runtime dependencies
+  - podman
+  - crun
+  - skopeo
+  - jq
+  - yq
+  - sqlite
+  - redis
+  - wireplumber
+  - pipewire
+  - pipewire-pulseaudio
+
+  # Security/hardening
+  - policycoreutils
+  - setools-console
+  - opensc
+  - tpm2-tools
+  - clevis
+  - clevis-luks
+  - audit
+  - aide
+
+  # Observability and recovery
+  - btop
+  - htop
+  - strace
+  - lsof
+  - rsync
+
+  # Build + daemon toolchain
+  - rust
+  - cargo
+  - protobuf-compiler
+  - dbus-daemon
+  - dbus-broker
+
+remove-packages:
+  - firefox
+
+postprocess:
+  # Create model storage with tight defaults.
+  - |
+    install -d -m 0750 -o root -g root /var/lib/elite-ai
+    install -d -m 0750 -o root -g root /var/lib/elite-ai/models
+    install -d -m 0750 -o root -g root /var/lib/elite-ai/index
+
+  # Pre-create service users.
+  - |
+    getent group elite-ai >/dev/null || groupadd --system elite-ai
+    for svc in model router index shell guard memory update observ voice devassist; do
+      id "elite-${svc}" >/dev/null 2>&1 || \
+        useradd --system --home / --no-create-home --shell /usr/sbin/nologin \
+        --gid elite-ai "elite-${svc}"
+    done
+
+  # Immutable-safe defaults.
+  - |
+    mkdir -p /usr/etc/elite-os
+    cat > /usr/etc/elite-os/os-release-extra <<'EOCFG'
+    ELITE_OS_CHANNEL=stable
+    ELITE_OS_AI_MODE=offline
+    ELITE_OS_PRIVACY_MODE=strict
+    EOCFG
+
+# /var is mutable; keep app + model state here.
+mutate-os-release: eliteos
+
+metadata:
+  org.eliteos.channel: stable
+  org.eliteos.ai.offline_only: "true"
+  org.eliteos.desktop: kde-plasma
